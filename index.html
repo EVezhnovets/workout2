@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>План подтягиваний</title>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#111827; --panel2:#1f2937; --line:#334155;
+      --text:#e5e7eb; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(180deg,#0b1220,#111827);color:var(--text)}
+    .wrap{max-width:1150px;margin:0 auto;padding:20px}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+    @media (max-width: 920px){.grid{grid-template-columns:1fr}}
+    .card{background:rgba(17,24,39,.95);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    h1,h2,h3{margin:0 0 10px}
+    h1{font-size:30px}
+    h2{font-size:22px}
+    h3{font-size:17px}
+    .muted{color:var(--muted)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#0b3b1b;color:#d1fae5;border:1px solid #166534;font-size:12px}
+    .badge.warn{background:#3b2a06;color:#fde68a;border-color:#92400e}
+    .badge.bad{background:#3a1010;color:#fecaca;border-color:#991b1b}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    @media (max-width: 620px){.stats{grid-template-columns:1fr}}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input,select,button{font:inherit}
+    input,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:var(--text)}
+    button{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#052e16;font-weight:700;cursor:pointer}
+    button.secondary{background:#243041;color:var(--text);border:1px solid var(--line)}
+    button.warn{background:var(--warn);color:#1f2937}
+    button.bad{background:var(--bad);color:white}
+    button.small{padding:7px 10px;font-size:13px}
+    .progress{height:14px;border-radius:999px;background:#0b1220;border:1px solid var(--line);overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#22c55e,#86efac);width:0%}
+    .day{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:#0b1220}
+    .dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .exercise{border:1px solid #263244;border-radius:14px;padding:12px;margin-top:10px;background:#101827}
+    .exercise .name{font-weight:700}
+    .exercise .meta{font-size:13px;color:var(--muted);margin-top:6px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .timer{font-size:46px;text-align:center;font-weight:800;letter-spacing:1px;padding:18px;border-radius:18px;background:#0b1220;border:1px solid var(--line)}
+    .fog-buttons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    @media (max-width:620px){.fog-buttons{grid-template-columns:repeat(4,1fr)}}
+    .note{padding:12px;border-radius:14px;background:#0b1220;border:1px solid var(--line);font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:8px;border-bottom:1px solid #223045;text-align:left;font-size:14px}
+    canvas{width:100%;height:260px;background:#0b1220;border:1px solid var(--line);border-radius:16px}
+    .footer{margin-top:14px;color:var(--muted);font-size:13px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:620px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="top">
+            <div>
+              <h1>План подтягиваний до 35</h1>
+              <div class="muted">Одна HTML-страница. Без Node, npm и сборки. Просто загрузи на GitHub.</div>
+            </div>
+            <div id="fogBadge" class="badge">Норма</div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="top" style="margin-bottom:8px">
+              <div>Прогресс к цели</div>
+              <div><span id="currentMaxLabel">20</span> / <span id="targetMaxLabel">35</span></div>
+            </div>
+            <div class="progress"><div id="progressBar" class="bar"></div></div>
+          </div>
+
+          <div class="stats">
+            <div>
+              <label>Текущий максимум</label>
+              <input id="currentMax" type="number" min="1" value="20">
+            </div>
+            <div>
+              <label>Цель</label>
+              <input id="targetMax" type="number" min="1" value="35">
+            </div>
+            <div>
+              <label>Текущая неделя</label>
+              <input id="week" type="number" min="1" value="1">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="saveTop">Сохранить</button>
+            <button id="nextWeek" class="secondary">Следующая неделя (авто)</button>
+            <button id="resetAll" class="bad">Сбросить всё</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>План недели</h2>
+          <div id="plan"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>График прогресса</h2>
+          <canvas id="chart" width="900" height="260"></canvas>
+          <div class="footer">Синяя линия — максимум подтягиваний. Оранжевая — уровень “тумана” × 3.</div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>Журнал</h2>
+          <table>
+            <thead><tr><th>Дата</th><th>День</th><th>Макс</th><th>Туман</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Таймер</h2>
+          <div class="row">
+            <div>
+              <label>Режим</label>
+              <select id="timerPreset">
+                <option value="600">EMOM 10 минут</option>
+                <option value="120">Отдых 2 минуты</option>
+                <option value="90">Отдых 90 секунд</option>
+                <option value="60">Отдых 1 минута</option>
+              </select>
+            </div>
+            <div>
+              <label>Свой таймер (сек)</label>
+              <input id="customTimer" type="number" min="1" placeholder="например 75">
+            </div>
+          </div>
+          <div id="timer" class="timer" style="margin-top:14px">10:00</div>
+          <div class="actions">
+            <button id="startTimer">Старт</button>
+            <button id="pauseTimer" class="secondary">Пауза</button>
+            <button id="resetTimer" class="secondary">Сброс</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>Учёт “тумана”</h2>
+          <div class="muted" style="margin-bottom:10px">Оцени состояние на следующий день после тренировки по шкале 0–10.</div>
+          <div class="fog-buttons" id="fogButtons"></div>
+          <div id="fogRule" class="note" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>Как работает автопрогрессия</h2>
+          <div class="note">
+            Если средний “туман” за последние 3 оценки:
+            <br><br>
+            <b>0–4.9</b> → растём: +1 круг лесенки, +1 в EMOM, +1 повтор в основном дне.
+            <br><b>5–6.9</b> → неделю держим без роста.
+            <br><b>7+</b> → режем объём примерно на 30% и не прогрессируем.
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h2>GitHub Pages без боли</h2>
+          <div class="note">
+            1. Создай репозиторий.<br>
+            2. Загрузи туда <b>этот index.html</b> в корень.<br>
+            3. Открой <b>Settings → Pages</b>.<br>
+            4. В <b>Source</b> выбери <b>Deploy from a branch</b>.<br>
+            5. Ветка: <b>main</b>, папка: <b>/(root)</b>.<br>
+            6. Сохрани. Получишь ссылку на сайт.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'pullup-static-gh-pages-v1';
+
+const defaults = {
+  currentMax: 20,
+  targetMax: 35,
+  week: 1,
+  ladderRounds: 3,
+  emomPerMinute: 5,
+  thursdayMainReps: 12,
+  saturdaySets: 8,
+  saturdayReps: 8,
+  fogHistory: [],
+  workoutLog: [],
+  timerTotal: 600,
+  timerLeft: 600
+};
+
+let state = load();
+
+function load(){
+  try {
+    return {...defaults, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {})};
+  } catch(e){
+    return {...defaults};
+  }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function avgFog(){
+  const arr = state.fogHistory.slice(-3);
+  if (!arr.length) return 0;
+  return arr.reduce((s,x)=>s+x.value,0)/arr.length;
+}
+function fogRule(){
+  const avg = avgFog();
+  if (avg >= 7) return {
+    label:'Сильный туман',
+    cls:'bad',
+    note:'Среднее за 3 оценки: ' + avg.toFixed(1) + '. Срезать объём примерно на 30%, прогрессию не добавлять.'
+  };
+  if (avg >= 5) return {
+    label:'Умеренный туман',
+    cls:'warn',
+    note:'Среднее за 3 оценки: ' + avg.toFixed(1) + '. Неделю держать без роста, без работы близко к отказу.'
+  };
+  return {
+    label:'Норма',
+    cls:'',
+    note:'Среднее за 3 оценки: ' + avg.toFixed(1) + '. Можно мягко прогрессировать.'
+  };
+}
+function planData(){
+  const rule = fogRule();
+  const factor = rule.label === 'Сильный туман' ? 0.7 : rule.label === 'Умеренный туман' ? 1 : 1;
+  const emomAdd = rule.label === 'Норма' ? (state.week - 1) : 0;
+  return [
+    {
+      day:'ПН', type:'Объём',
+      exercises:[
+        {name:'Подтягивания', format:`Лесенка 1-2-3-4-5 × ${state.ladderRounds}`, reps:15*state.ladderRounds, rest:'60–90с', rir:'RIR 3'},
+        {name:'Брусья', format:'4×12', reps:48, rest:'90с', rir:'RIR 3'},
+        {name:'Подъём ног в упоре', format:'3×12', reps:36, rest:'60с', rir:'RIR 3'}
+      ]
+    },
+    {
+      day:'ВТ', type:'Лёгкий',
+      exercises:[
+        {name:'Подтягивания', format:`EMOM 10 мин × ${Math.max(3, state.emomPerMinute + emomAdd)}/мин`, reps:Math.max(3, state.emomPerMinute + emomAdd), rest:'каждую минуту', rir:'RIR 4'},
+        {name:'Колесо', format:'3×8', reps:24, rest:'60с', rir:'RIR 3'}
+      ]
+    },
+    {day:'СР', type:'Отдых', exercises:[]},
+    {
+      day:'ЧТ', type:'Силовая выносливость',
+      exercises:[
+        {name:'Подтягивания', format:`5×${Math.max(1, Math.round((state.thursdayMainReps + (rule.label === 'Норма' ? (state.week - 1) : 0)) * factor))}`, reps:5*Math.max(1, Math.round((state.thursdayMainReps + (rule.label === 'Норма' ? (state.week - 1) : 0)) * factor)), rest:'120с', rir:'RIR 2–3'},
+        {name:'Подтягивания узким/обратным', format:'3×8', reps:24, rest:'90с', rir:'RIR 3'},
+        {name:'Брусья', format:'3×15', reps:45, rest:'90с', rir:'RIR 3'}
+      ]
+    },
+    {day:'ПТ', type:'Отдых', exercises:[]},
+    {
+      day:'СБ', type:'Скорость',
+      exercises:[
+        {name:'Подтягивания', format:`${state.saturdaySets}×${Math.max(1, Math.round(state.saturdayReps * factor))}`, reps:state.saturdaySets*Math.max(1, Math.round(state.saturdayReps * factor)), rest:'90с', rir:'RIR 3'},
+        {name:'Подъём ног в упоре', format:'3×15', reps:45, rest:'60с', rir:'RIR 3'}
+      ]
+    },
+    {day:'ВС', type:'Отдых', exercises:[]}
+  ];
+}
+function render(){
+  document.getElementById('currentMax').value = state.currentMax;
+  document.getElementById('targetMax').value = state.targetMax;
+  document.getElementById('week').value = state.week;
+  document.getElementById('currentMaxLabel').textContent = state.currentMax;
+  document.getElementById('targetMaxLabel').textContent = state.targetMax;
+
+  const pct = Math.max(0, Math.min(100, ((state.currentMax - 20) / Math.max(1, (state.targetMax - 20))) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const fr = fogRule();
+  const badge = document.getElementById('fogBadge');
+  badge.textContent = fr.label;
+  badge.className = 'badge' + (fr.cls ? ' ' + fr.cls : '');
+  document.getElementById('fogRule').innerHTML = fr.note;
+
+  const plan = document.getElementById('plan');
+  plan.innerHTML = '';
+  planData().forEach(day => {
+    const el = document.createElement('div');
+    el.className = 'day';
+    let html = `<div class="dayhead"><h3>${day.day}</h3><div class="badge">${day.type}</div></div>`;
+    if (!day.exercises.length) {
+      html += `<div class="muted" style="margin-top:8px">Отдых: прогулка, легкая мобилизация, сон, без тяжёлой работы.</div>`;
+    } else {
+      day.exercises.forEach(ex => {
+        html += `<div class="exercise">
+          <div class="name">${ex.name}</div>
+          <div>${ex.format}</div>
+          <div class="meta">Повторы/объём: ${ex.reps} · Отдых: ${ex.rest} · ${ex.rir}</div>
+        </div>`;
+      });
+      html += `<div class="actions"><button class="small secondary" onclick="markWorkout('${day.day}')">Отметить день</button></div>`;
+    }
+    el.innerHTML = html;
+    plan.appendChild(el);
+  });
+
+  const logBody = document.getElementById('logBody');
+  logBody.innerHTML = '';
+  state.workoutLog.slice().reverse().forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.date}</td><td>${row.day}</td><td>${row.max}</td><td>${row.fog}</td>`;
+    logBody.appendChild(tr);
+  });
+
+  drawChart();
+  save();
+}
+function drawChart(){
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  ctx.strokeStyle = '#233044';
+  ctx.lineWidth = 1;
+  for (let i=0;i<5;i++){
+    const y = 20 + i * ((h-40)/4);
+    ctx.beginPath(); ctx.moveTo(40,y); ctx.lineTo(w-15,y); ctx.stroke();
+  }
+
+  const data = state.workoutLog.length ? state.workoutLog : [{date:'0', day:'', max:20, fog:0}];
+  const maxY = Math.max(state.targetMax, ...data.map(x => x.max), 35);
+  const stepX = data.length > 1 ? (w - 70) / (data.length - 1) : 1;
+
+  function yFor(v){ return h - 20 - ((v / maxY) * (h - 40)); }
+
+  ctx.strokeStyle = '#60a5fa';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  data.forEach((p,i) => {
+    const x = 40 + i * stepX;
+    const y = yFor(p.max);
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = '#60a5fa';
+  data.forEach((p,i) => {
+    const x = 40 + i * stepX;
+    const y = yFor(p.max);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  data.forEach((p,i) => {
+    const x = 40 + i * stepX;
+    const y = yFor((p.fog || 0) * 3);
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px Arial';
+  ctx.fillText('0', 14, h - 18);
+  ctx.fillText(String(maxY), 8, 24);
+}
+function markWorkout(day){
+  const fog = state.fogHistory.length ? state.fogHistory[state.fogHistory.length-1].value : 0;
+  state.workoutLog.push({
+    date: new Date().toLocaleDateString('ru-RU'),
+    day,
+    max: state.currentMax,
+    fog
+  });
+  render();
+}
+function addFog(value){
+  state.fogHistory.push({
+    date: new Date().toLocaleDateString('ru-RU'),
+    value
+  });
+  render();
+}
+function nextWeek(){
+  const fr = fogRule().label;
+  state.week += 1;
+  if (fr === 'Норма'){
+    state.ladderRounds = Math.min(state.ladderRounds + 1, 5);
+    state.emomPerMinute = Math.min(state.emomPerMinute + 1, 10);
+    state.thursdayMainReps = Math.min(state.thursdayMainReps + 1, 20);
+    state.saturdayReps = Math.min(state.saturdayReps + 1, 12);
+  }
+  render();
+}
+function resetAll(){
+  if (!confirm('Сбросить все данные?')) return;
+  state = {...defaults};
+  render();
+}
+
+let timerId = null;
+function setTimer(seconds){
+  state.timerTotal = seconds;
+  state.timerLeft = seconds;
+  updateTimerUI();
+  save();
+}
+function updateTimerUI(){
+  const m = String(Math.floor(state.timerLeft/60)).padStart(2,'0');
+  const s = String(state.timerLeft%60).padStart(2,'0');
+  document.getElementById('timer').textContent = `${m}:${s}`;
+}
+function startTimer(){
+  if (timerId) return;
+  timerId = setInterval(() => {
+    if (state.timerLeft <= 0){
+      clearInterval(timerId); timerId = null;
+      updateTimerUI();
+      try { new AudioContext().resume().then(()=>beep()); } catch(e){}
+      alert('Таймер закончился');
+      return;
+    }
+    state.timerLeft -= 1;
+    updateTimerUI();
+    save();
+  }, 1000);
+}
+function pauseTimer(){
+  clearInterval(timerId);
+  timerId = null;
+}
+function resetTimer(){
+  pauseTimer();
+  state.timerLeft = state.timerTotal;
+  updateTimerUI();
+  save();
+}
+function beep(){
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.frequency.value = 880;
+  gain.gain.value = 0.05;
+  osc.start();
+  setTimeout(()=>osc.stop(), 180);
+}
+
+document.getElementById('saveTop').onclick = () => {
+  state.currentMax = Number(document.getElementById('currentMax').value) || 20;
+  state.targetMax = Number(document.getElementById('targetMax').value) || 35;
+  state.week = Number(document.getElementById('week').value) || 1;
+  render();
+};
+document.getElementById('nextWeek').onclick = nextWeek;
+document.getElementById('resetAll').onclick = resetAll;
+document.getElementById('startTimer').onclick = startTimer;
+document.getElementById('pauseTimer').onclick = pauseTimer;
+document.getElementById('resetTimer').onclick = resetTimer;
+
+document.getElementById('timerPreset').onchange = (e) => setTimer(Number(e.target.value));
+document.getElementById('customTimer').onchange = (e) => {
+  const v = Number(e.target.value);
+  if (v > 0) setTimer(v);
+};
+
+const fogButtons = document.getElementById('fogButtons');
+for (let i=0;i<=10;i++){
+  const b = document.createElement('button');
+  b.textContent = i;
+  b.className = 'secondary small';
+  b.onclick = () => addFog(i);
+  fogButtons.appendChild(b);
+}
+
+updateTimerUI();
+render();
+</script>
+</body>
+</html>
